@@ -17,6 +17,7 @@
         "cmake.ctest.parallelJobs": 1,
         "cmake.options.statusBarVisibility": "compact",
         "cmake.skipConfigureIfCachePresent": true,
+        "C_Cpp.default.compileCommands": "${workspaceFolder}/build/px4_sitl_default/compile_commands.json",
         "cmakeExplorer.buildDir": "${workspaceFolder}/build/px4_sitl_test",
         "cmakeExplorer.parallelJobs": 1,
         "cmakeExplorer.suiteDelimiter": "-",
