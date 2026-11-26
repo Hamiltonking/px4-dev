@@ -61,7 +61,6 @@ if(GENERATE_SBOM)
 		DEPENDS
 			${PX4_SOURCE_DIR}/Tools/ci/generate_sbom.py
 			${PX4_SOURCE_DIR}/Tools/ci/license-overrides.yaml
-			${PX4_SOURCE_DIR}/.gitmodules
 			${PX4_SOURCE_DIR}/Tools/setup/requirements.txt
 			${sbom_module_list_file}
 		COMMENT "Generating SPDX SBOM for ${PX4_CONFIG}"

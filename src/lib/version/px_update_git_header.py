@@ -115,12 +115,16 @@ header += f"""
 
 
 # Mavlink
+# In a tree with the submodules vendored in place (no submodule .git), fall back
+# to the superproject revision: mavlink_main.cpp and version.c need these macros.
 if (os.path.exists('src/modules/mavlink/mavlink/.git')):
     mavlink_git_version = subprocess.check_output('git rev-parse --verify HEAD'.split(),
                                       cwd='src/modules/mavlink/mavlink', stderr=subprocess.STDOUT).decode('utf-8').strip()
-    mavlink_git_version_short = mavlink_git_version[0:16]
+else:
+    mavlink_git_version = git_version
+mavlink_git_version_short = mavlink_git_version[0:16]
 
-    header += f"""
+header += f"""
 #define MAVLINK_LIB_GIT_VERSION_STR  "{mavlink_git_version}"
 #define MAVLINK_LIB_GIT_VERSION_BINARY 0x{mavlink_git_version_short}
 """
