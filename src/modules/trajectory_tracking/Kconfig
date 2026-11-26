@@ -1,0 +1,12 @@
+menuconfig MODULES_TRAJECTORY_TRACKING
+	bool "trajectory_tracking"
+	default n
+	---help---
+		Enable support for trajectory_tracking
+
+menuconfig USER_TRAJECTORY_TRACKING
+	bool "trajectory_tracking running as userspace module"
+	default n
+	depends on BOARD_PROTECTED && MODULES_TRAJECTORY_TRACKING
+	---help---
+		Put trajectory_tracking in userspace memory
