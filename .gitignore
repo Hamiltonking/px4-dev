@@ -48,7 +48,7 @@ GTAGS
 *.creator.user
 *.files
 *.includes
-
+*.px4log
 # CLion ignores
 .idea
 cmake-build-*/

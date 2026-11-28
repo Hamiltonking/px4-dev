@@ -5,7 +5,7 @@ px4_add_module(
 	MAIN trajectory_tracking
 	STACK_MAIN 4096
 	SRCS
-		trajectory_tracking.c
+		trajectory_tracking.cpp
 		trajectory_tracking.hpp
 	DEPENDS
 		px4_work_queue
