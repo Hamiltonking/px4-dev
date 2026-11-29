@@ -5,6 +5,11 @@ repository the build used to fetch (git submodules) and every large download
 the setup step used to perform (Xtensa compiler, Python packages) is checked
 in under `Tools/setup/vendor`.
 
+A complete Chinese walk-through (clone → environment → firmware → simulation →
+flashing a real flight controller) is in [`QUICKSTART.zh.md`](QUICKSTART.zh.md).
+This file is the reference: what is vendored, what each machine still needs,
+and what is intentionally not covered.
+
 ```bash
 git clone <this repo> px4-dev
 cd px4-dev
@@ -12,11 +17,12 @@ cd px4-dev
 # one-time environment setup, no internet needed
 bash Tools/setup/ubuntu.sh --offline --apt     # --apt: use your apt mirror
 # ...or, when the distribution packages are already installed:
-bash Tools/setup/offline_install.sh
+bash Tools/setup/offline_install.sh --hardware # --hardware: USB access for real boards
 
 # build as usual
 make px4_sitl gz_x500        # SITL + Gazebo (Harmonic)
 make px4_fmu-v5_default      # NuttX / STM32 firmware
+make px4_fmu-v5_default upload  # flash a real flight controller over USB
 ```
 
 `--offline` never downloads anything: the Xtensa toolchain and the Python
@@ -109,6 +115,40 @@ That stores the matching `.deb` files (with their dependencies) in
 bash Tools/setup/offline_install.sh --apt-debs
 ```
 
+## Real flight controllers (hardware)
+
+Firmware builds and USB flashing need no network at all:
+
+| Step | Command | Needs |
+| --- | --- | --- |
+| build firmware | `make px4_fmu-v5_default` | `gcc-arm-none-eabi` from `apt-nuttx.txt` |
+| flash | `make px4_fmu-v5_default upload` | pyserial (vendored wheel), USB access |
+| force flash / recovery | `python3 Tools/px4_uploader.py --force build/px4_fmu-v5_default/px4_fmu-v5_default.px4` | same |
+| serial console | `python3 Tools/mavlink_shell.py /dev/ttyACM0` | same |
+| rebuild bootloader | `make <board>_bootloader` (only for boards that ship one, see `make list_config_targets | grep bootloader`) | same |
+| STM32 DFU recovery | `dfu-util -a 0 -s 0x08000000 -D <bootloader>.bin` | `dfu-util` (`apt-hardware.txt`, optional) + a bootloader image |
+
+USB access for a non-root user:
+
+```bash
+bash Tools/setup/offline_install.sh --hardware   # udev rules + dialout group
+```
+
+It installs `Tools/setup/99-px4.rules` into `/etc/udev/rules.d/99-px4-dev.rules`
+(PX4/STM32/ESP32/CP210x/CH34x USB IDs) and adds the current user to `dialout`;
+log out and back in (or reboot) afterwards. Without it, flashing still works
+as root.
+
+Board families that differ:
+
+| Board | `upload` implementation | Offline |
+| --- | --- | --- |
+| PX4 FMU / Pixhawk (STM32, NuttX) | `Tools/px4_uploader.py` over USB CDC | yes |
+| CUAV / Auterion FMU variants | same | yes |
+| Skynode | `Tools/auterion/upload_skynode.sh` (USB, `--wifi` for network) | USB yes, WiFi needs network |
+| Raspberry Pi / Navio / BeagleBone / Navigator | `rsync` + `ssh` to the board | needs the board on the LAN, by design |
+| ModalAI VOXL2 (Qurt / Hexagon) | Qualcomm Hexagon SDK toolchain | **not covered** |
+
 ## Remaining network access in this tree
 
 These are the only places left that may reach the network, and none of them
@@ -122,6 +162,10 @@ is needed for a normal firmware/SITL build:
 | `make bloaty_compare_master` | opt-in now (`-DPX4_BLOATY_COMPARE_MASTER=1`), downloads a reference ELF from S3 | leave it off |
 | `Tools/setup/ubuntu.sh` without `--offline` | legacy online setup path | use `--offline` |
 | `Tools/setup/macos.sh`, `Tools/setup/arch.sh` | non-Ubuntu hosts (Homebrew/pacman) | not covered by the vendored bundle |
+| `make <linux_board>_upload` (`raspberrypi`, `navio2`, `beaglebone`, `navigator`) | copies the binary to the board over SSH | the board must be reachable on the LAN by design |
+| `upload_skynode_wifi` | flashes a Skynode over the air | use `upload_skynode_usb` instead |
+| Qurt / Hexagon builds (VOXL2), macOS builds | vendor toolchains that are not vendored here | out of scope for this bundle |
+| pre-built bootloader images for boards without an in-tree `*_bootloader` target | released separately by PX4 (e.g. FMUv5); only needed to rescue a bricked board | supply them in `Tools/setup/vendor/bootloaders/` if you need offline recovery |
 | Gazebo packages, distribution packages | machine setup | see the tables above |
 
 `Tools/setup/Dockerfile` still builds a normal networked image; when building

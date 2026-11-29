@@ -25,7 +25,6 @@
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO_ROOT=$(cd "${SCRIPT_DIR}/../.." && pwd)
 VENDOR_DIR="${SCRIPT_DIR}/vendor"
 WHEELS_DIR="${VENDOR_DIR}/wheels"
 
@@ -38,6 +37,7 @@ DO_TOOLCHAIN="true"
 DO_PYTHON="true"
 DO_CHECK="false"
 DO_CHECKSUM="true"
+DO_HARDWARE="false"
 APT_DEB_DIR=""
 PIP_EXTRAS=()
 
@@ -58,6 +58,10 @@ Options:
                       requirements.txt + optional-requirements.txt.
   --apt-debs [DIR]    Install all .deb files in DIR (default
                       Tools/setup/vendor/apt-debs) with apt, no downloads.
+  --hardware          Install the udev rules for flight-controller USB access
+                      (Tools/setup/99-px4.rules) and add the current user to
+                      the dialout group, so flashing a real board works
+                      without sudo. Needs sudo; re-login after.
   --no-checksum       Skip sha256 verification of vendored files.
   -h, --help          Show this help.
 
@@ -82,6 +86,7 @@ while [[ $# -gt 0 ]]; do
 			APT_DEB_DIR="${VENDOR_DIR}/apt-debs"
 			if [[ $# -gt 1 && "$2" != --* ]]; then APT_DEB_DIR="$2"; shift; fi
 			;;
+		--hardware) DO_HARDWARE="true" ;;
 		--no-checksum) DO_CHECKSUM="false" ;;
 		-h|--help) usage; exit 0 ;;
 		*) die "unknown option: $1 (try --help)" ;;
@@ -165,7 +170,9 @@ do_check() {
 		rc=1
 	fi
 
+	check_hardware_access || rc=1
 	print_machine_list || rc=1
+	report_optional_packages
 
 	printf '\n'
 	if [[ $rc -eq 0 ]]; then
@@ -282,6 +289,71 @@ install_python() {
 	log "Python packages installed"
 }
 
+# USB access for flashing real flight controllers
+UDER_RULES_FILE="/etc/udev/rules.d/99-px4-dev.rules"
+
+in_dialout() {
+	id -nG "${USER:-$(id -un)}" 2>/dev/null | tr ' ' '\n' | grep -qx dialout
+}
+
+# Optional packages: reported, never fatal.
+report_optional_packages() {
+	local f="${SCRIPT_DIR}/apt-hardware.txt" p miss=()
+	[[ -f "$f" ]] || return 0
+	while read -r p; do
+		[[ -z "$p" || "$p" == \#* ]] && continue
+		if command -v dpkg-query > /dev/null 2>&1 &&
+			[[ "$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)" == *"install ok installed"* ]]; then
+			continue
+		fi
+		miss+=("$p")
+	done < "$f"
+	if [[ ${#miss[@]} -gt 0 ]]; then
+		printf '  \033[1;33moptional\033[0m %s (only for board recovery / extras)\n' "${miss[*]}"
+	fi
+}
+
+check_hardware_access() {
+	local fail=0
+	printf '\nFlight-controller USB access:\n'
+	if [[ -f "$UDER_RULES_FILE" ]]; then
+		printf '  \033[1;32mok\033[0m       %s\n' "$UDER_RULES_FILE"
+	else
+		printf '  \033[1;33mwarn\033[0m     no udev rules (%s missing; run --hardware, or flash as root)\n' "$UDER_RULES_FILE"
+	fi
+	if in_dialout; then
+		printf '  \033[1;32mok\033[0m       %s is in the dialout group\n' "${USER:-$(id -un)}"
+	else
+		printf '  \033[1;33mwarn\033[0m     %s is not in dialout (run --hardware, then re-login)\n' "${USER:-$(id -un)}"
+	fi
+	return $fail
+}
+
+install_hardware() {
+	local rules_src="${SCRIPT_DIR}/99-px4.rules"
+	if [[ -f "$rules_src" ]]; then
+		if [[ -f "$UDER_RULES_FILE" ]] && cmp -s "$rules_src" "$UDER_RULES_FILE"; then
+			log "udev rules already installed in ${UDER_RULES_FILE}"
+		else
+			log "installing udev rules into ${UDER_RULES_FILE}"
+			$SUDO install -m 0644 "$rules_src" "$UDER_RULES_FILE"
+			if command -v udevadm > /dev/null 2>&1; then
+				$SUDO udevadm control --reload-rules || warn "udevadm reload failed"
+				$SUDO udevadm trigger || warn "udevadm trigger failed"
+			fi
+		fi
+	else
+		warn "Tools/setup/99-px4.rules not found, skipping udev rules"
+	fi
+
+	if in_dialout; then
+		log "${USER:-$(id -un)} is already in the dialout group"
+	else
+		log "adding ${USER:-$(id -un)} to the dialout group (log out and back in to apply)"
+		$SUDO usermod -aG dialout "${USER:-$(id -un)}" || warn "could not add user to dialout"
+	fi
+}
+
 install_apt_debs() {
 	local dir="$APT_DEB_DIR"
 	compgen -G "${dir}/*.deb" > /dev/null || die "no .deb files in ${dir}"
@@ -298,6 +370,7 @@ if [[ "$DO_CHECKSUM" == "true" ]]; then verify_manifest; fi
 if [[ "$DO_TOOLCHAIN" == "true" ]]; then install_xtensa; fi
 if [[ "$DO_PYTHON" == "true" ]]; then install_python; fi
 if [[ -n "$APT_DEB_DIR" ]]; then install_apt_debs; fi
+if [[ "$DO_HARDWARE" == "true" ]]; then install_hardware; fi
 
 log "done"
 do_check || true

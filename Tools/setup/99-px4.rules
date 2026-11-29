@@ -1,0 +1,33 @@
+# PX4 flight-controller USB access, for an offline development machine.
+#
+# Installed by:  bash Tools/setup/offline_install.sh --hardware
+#
+# These rules are a convenience: without them flashing still works as root.
+# With them a normal user can open the board's USB serial port (CDC-ACM),
+# the STM32 DFU interface (recovery) and the ESP32/CP210x adapters.
+#
+# MODE="0666" works everywhere; TAG+="uaccess" additionally grants the
+# locally logged-in user an ACL on systemd hosts (no re-login needed there).
+
+# PX4 FMU (STM32) bootloader + application CDC-ACM
+SUBSYSTEM=="usb", ATTRS{idVendor}=="26ac", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="26ac", MODE="0666", TAG+="uaccess"
+
+# STM32 system DFU (dfu-util) and virtual COM port
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", MODE="0666", TAG+="uaccess"
+
+# NXP i.MX RT boards (USB serial / DFU)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2dae", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2dae", MODE="0666", TAG+="uaccess"
+
+# Espressif ESP32 dev boards (esptool): CP210x and CH34x USB-UART bridges
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", MODE="0666", TAG+="uaccess"
+
+# ModalAI VOXL (ADB / fastboot style access)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="05c6", MODE="0666", TAG+="uaccess"
+
+# Common bootloader gadgets (e.g. Black Magic Probe, ST-Link)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="6018", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="3748", MODE="0666", TAG+="uaccess"

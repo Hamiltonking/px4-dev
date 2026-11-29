@@ -19,13 +19,6 @@ gperf
 kconfig-frontends
 libelf-dev
 libexpat1-dev
-libgmp-dev
-libisl-dev
-libmpc-dev
-libmpfr-dev
-libncurses-dev
-libncurses6
-libncursesw6
 libnewlib-arm-none-eabi
 libstdc++-arm-none-eabi-newlib
 libtool

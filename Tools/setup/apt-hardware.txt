@@ -1,0 +1,9 @@
+# Optional extras for real flight controllers (distribution archive).
+#
+# Not needed to build or flash: only for recovery/console work.
+#   dfu-util - STM32 DFU recovery, when the PX4 bootloader is damaged
+#              (dfu-util -a 0 -s 0x08000000 -D <bootloader>.bin)
+#
+# `offline_install.sh --check` reports these as optional and does not fail
+# when they are missing.
+dfu-util

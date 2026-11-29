@@ -274,6 +274,14 @@ if [[ $INSTALL_NUTTX == "true" ]]; then
 		# add user to dialout group (serial port access)
 		sudo usermod -aG dialout $USER
 	fi
+
+	# USB access for flashing real flight controllers
+	if [[ -f "${DIR}/99-px4.rules" ]]; then
+		echo "[ubuntu.sh] Installing PX4 udev rules for flight-controller USB access"
+		sudo install -m 0644 "${DIR}/99-px4.rules" /etc/udev/rules.d/99-px4-dev.rules
+		sudo udevadm control --reload-rules || true
+		sudo udevadm trigger || true
+	fi
 fi
 
 if [[ "${UBUNTU_RELEASE}" == "25.10" ]]; then
