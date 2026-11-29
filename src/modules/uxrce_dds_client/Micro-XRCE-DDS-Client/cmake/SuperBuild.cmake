@@ -26,12 +26,21 @@ if(NOT UCLIENT_BUILD_MICROCDR)
     find_package(microcdr ${_microcdr_version} EXACT QUIET)
 endif()
 
+# PX4: use the vendored Micro-CDR copy when there is one, so that no
+# repository is cloned during the build (offline builds).
+if(EXISTS ${PROJECT_SOURCE_DIR}/microcdr/CMakeLists.txt)
+    set(_microcdr_source_args
+        SOURCE_DIR ${PROJECT_SOURCE_DIR}/microcdr
+        DOWNLOAD_COMMAND "")
+else()
+    set(_microcdr_source_args
+        GIT_REPOSITORY https://github.com/eProsima/Micro-CDR.git
+        GIT_TAG ${_microcdr_tag})
+endif()
+
 if(NOT microcdr_FOUND)
     ExternalProject_Add(microcdr
-        GIT_REPOSITORY
-            https://github.com/eProsima/Micro-CDR.git
-        GIT_TAG
-            ${_microcdr_tag}
+        ${_microcdr_source_args}
         PREFIX
             ${PROJECT_BINARY_DIR}/microcdr
         INSTALL_DIR

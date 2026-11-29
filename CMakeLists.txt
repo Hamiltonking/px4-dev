@@ -549,9 +549,14 @@ if(NOT PX4_SUBPROJECT)
 	include(package)
 	include(sbom)
 
-	# install python requirements using configured python
+	# install python requirements using configured python, preferring the
+	# vendored wheels so no package index is contacted (see Tools/setup/OFFLINE.md)
+	set(PX4_PIP_SOURCE_ARGS "")
+	if(EXISTS "${PX4_SOURCE_DIR}/Tools/setup/vendor/wheels")
+		set(PX4_PIP_SOURCE_ARGS --no-index --find-links ${PX4_SOURCE_DIR}/Tools/setup/vendor/wheels)
+	endif()
 	add_custom_target(install_python_requirements
-		COMMAND ${PYTHON_EXECUTABLE} -m pip install --break-system-packages --requirement ${PX4_SOURCE_DIR}/Tools/setup/requirements.txt
+		COMMAND ${PYTHON_EXECUTABLE} -m pip install --break-system-packages ${PX4_PIP_SOURCE_ARGS} --requirement ${PX4_SOURCE_DIR}/Tools/setup/requirements.txt
 		DEPENDS ${PX4_SOURCE_DIR}/Tools/setup/requirements.txt
 		USES_TERMINAL
 	)

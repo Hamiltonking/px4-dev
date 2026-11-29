@@ -1,0 +1,16 @@
+# SITL simulation dependencies (distribution archive).
+# Enough for `make px4_sitl` / `make px4_sitl none`.
+bc
+cppzmq-dev
+dmidecode
+libeigen3-dev
+libgeotiff-dev
+libgstreamer-plugins-base1.0-dev
+libimage-exiftool-perl
+libopencv-dev
+libproj-dev
+libtiff-dev
+libunwind-dev
+libxml2-utils
+pkg-config
+protobuf-compiler

@@ -123,3 +123,7 @@ _emscripten_sdk/
 # Claude Code local settings and worktrees
 .claude/settings.local.json
 /.claude/worktrees/
+
+# Offline vendor bundle: assembled (non-split) archives and local .deb caches
+Tools/setup/vendor/toolchains/*.tar.xz
+Tools/setup/vendor/apt-debs/

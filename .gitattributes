@@ -66,6 +66,9 @@ Makefile.* text eol=lf
 # Text files where line endings should be preserved
 *.patch  -text
 
+# Offline vendor bundle (Tools/setup/vendor): never line-ending converted
+Tools/setup/vendor/** binary
+
 # Archives
 *.7z     binary
 *.gz     binary

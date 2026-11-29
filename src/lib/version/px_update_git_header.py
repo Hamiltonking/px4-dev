@@ -131,13 +131,18 @@ header += f"""
 
 
 # NuttX
+# In a tree with the submodules vendored in place (no submodule .git) fall back
+# to the superproject revision: version.c always needs NUTTX_GIT_TAG_STR and
+# friends, and the kernel itself does not change between those builds.
+nuttx_git_version = git_version
+nuttx_git_version_short = nuttx_git_version[0:16]
+nuttx_git_tag = "v0.0.0"
 if (os.path.exists('platforms/nuttx/NuttX/nuttx/.git')):
     # The PX4/NuttX fork branch name recorded in .gitmodules is the
     # authoritative kernel version: px4_firmware_nuttx-X.Y.Z+ is updated
     # in the same commit as every kernel upgrade. Fall back to git
     # describe for checkouts that do not follow the fork convention
     # (e.g. upstream apache/nuttx directly, which carries release tags).
-    nuttx_git_tag = "v0.0.0"
     try:
         nuttx_branch = subprocess.check_output(
             'git config -f .gitmodules submodule.platforms/nuttx/NuttX/nuttx.branch'.split(),
@@ -161,7 +166,7 @@ if (os.path.exists('platforms/nuttx/NuttX/nuttx/.git')):
                                       cwd='platforms/nuttx/NuttX/nuttx', stderr=subprocess.STDOUT).decode('utf-8').strip()
     nuttx_git_version_short = nuttx_git_version[0:16]
 
-    header += f"""
+header += f"""
 #define NUTTX_GIT_VERSION_STR  "{nuttx_git_version}"
 #define NUTTX_GIT_VERSION_BINARY 0x{nuttx_git_version_short}
 #define NUTTX_GIT_TAG_STR  "{nuttx_git_tag}"

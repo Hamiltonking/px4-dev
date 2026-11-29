@@ -1,0 +1,36 @@
+# Gazebo Harmonic runtime + development packages.
+#
+# NOT in the Ubuntu archive: they come from the OSRF repository
+#   https://packages.osrfoundation.org/gazebo/ubuntu-stable
+# which Tools/setup/ubuntu.sh adds for you on a networked machine.
+#
+# For an offline machine either
+#   * install these on a machine with network access and copy the .deb set, or
+#   * run `bash Tools/setup/fetch_vendor.sh --apt-debs` once on a networked
+#     machine of the same Ubuntu release + architecture; it writes the
+#     matching .deb files to Tools/setup/vendor/apt-debs/ and
+#     `bash Tools/setup/offline_install.sh --apt-debs` installs them offline.
+gz-harmonic
+libgz-cmake3-dev
+libgz-common5-dev
+libgz-common5-av-dev
+libgz-common5-events-dev
+libgz-common5-geospatial-dev
+libgz-common5-graphics-dev
+libgz-common5-io-dev
+libgz-fuel-tools9-dev
+libgz-gui8-dev
+libgz-math7-dev
+libgz-msgs10-dev
+libgz-physics7-dev
+libgz-plugin2-dev
+libgz-rendering8-dev
+libgz-sensors8-dev
+libgz-sim8-dev
+libgz-tools2-dev
+libgz-transport13-dev
+libgz-utils2-dev
+libsdformat14-dev
+python3-gz-math7
+python3-gz-msgs10
+python3-gz-transport13
