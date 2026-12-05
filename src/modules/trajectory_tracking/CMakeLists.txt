@@ -8,5 +8,6 @@ px4_add_module(
 		trajectory_tracking.cpp
 		trajectory_tracking.hpp
 	DEPENDS
+		motion_planning
 		px4_work_queue
 	)

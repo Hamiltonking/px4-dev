@@ -434,7 +434,11 @@ void MulticopterPositionControl::Run()
 
 		// If a goto setpoint is available this publishes a trajectory setpoint to go there
 		// If trajectory_setpoint is published elsewhere, do not use the goto setpoint
+		// In Offboard mode the goto_setpoint belongs to the external trajectory generator
+		// (e.g. trajectory_tracking), which writes trajectory_setpoint itself. Letting
+		// GotoControl run there would put two smoothers on the same topic.
 		const bool goto_setpoint_enable = _vehicle_control_mode.flag_multicopter_position_control_enabled
+						  && !_vehicle_control_mode.flag_control_offboard_enabled
 						  && !_trajectory_setpoint_sub.updated();
 
 		if (_goto_control.checkForSetpoint(vehicle_local_position.timestamp_sample, goto_setpoint_enable)) {

@@ -127,3 +127,6 @@ _emscripten_sdk/
 # Offline vendor bundle: assembled (non-split) archives and local .deb caches
 Tools/setup/vendor/toolchains/*.tar.xz
 Tools/setup/vendor/apt-debs/
+
+.clangd
+.vscode/
