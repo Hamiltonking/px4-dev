@@ -7,6 +7,8 @@ in under `Tools/setup/vendor`.
 
 A complete Chinese walk-through (clone → environment → firmware → simulation →
 flashing a real flight controller) is in [`QUICKSTART.zh.md`](QUICKSTART.zh.md).
+The environment setup on its own, step by step for Ubuntu 24.04, is in
+[`环境配置-Ubuntu24.04.md`](环境配置-Ubuntu24.04.md) (Chinese).
 This file is the reference: what is vendored, what each machine still needs,
 and what is intentionally not covered.
 
